@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 App Vui Vui - Random Color & Quote</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.5s ease;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #333;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .quote {
+            font-size: 1.5em;
+            color: #555;
+            margin: 30px 0;
+            line-height: 1.6;
+            font-style: italic;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .color-code {
+            font-size: 1.2em;
+            color: #666;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+        }
+
+        button:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .emoji {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .counter {
+            margin-top: 20px;
+            font-size: 1em;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 App Vui Vui</h1>
+        <div class="emoji" id="emoji">😊</div>
+        <div class="quote" id="quote">Bấm nút bên dưới để bắt đầu!</div>
+        <div class="color-code" id="colorCode">#FFFFFF</div>
+        <button onclick="changeColorAndQuote()">✨ Đổi Màu & Quote ✨</button>
+        <div class="counter">Số lần bấm: <span id="counter">0</span></div>
+    </div>
+
+    <script>
+        const quotes = [
+            "Cuộc sống như một tách cà phê, ngọt ngào hay đắng chát tùy vào bạn cho bao nhiêu đường! ☕",
+            "Đừng lo lắng về thất bại, hãy lo lắng về những cơ hội bạn bỏ lỡ khi không thử! 💪",
+            "Nụ cười là đường cong đẹp nhất trên khuôn mặt bạn! 😁",
+            "Hãy là bản thân bạn, vì người khác đã có người làm rồi! 🌟",
+            "Mỗi ngày là một món quà, đó là lý do nó được gọi là 'hiện tại'! 🎁",
+            "Cà phê không thể giải quyết mọi thứ, nhưng nó là khởi đầu tuyệt vời! ☕✨",
+            "Đừng đếm những ngày, hãy làm cho những ngày đáng giá! 📅💫",
+            "Bạn mạnh mẽ hơn bạn nghĩ, dũng cảm hơn bạn tin và yêu thương hơn bạn tưởng tượng! 💖",
+            "Thành công là tổng của những nỗ lực nhỏ lặp đi lặp lại mỗi ngày! 🎯",
+            "Hãy tỏa sáng như ngôi sao bạn sinh ra để trở thành! ⭐",
+            "Đừng để ngày hôm qua chiếm quá nhiều ngày hôm nay! 🌅",
+            "Hạnh phúc không phải là đích đến, mà là cách bạn đi! 🚀",
+            "Bạn có 86,400 giây mỗi ngày. Bạn đã sử dụng một giây để mỉm cười chưa? 😊",
+            "Cuộc sống ngắn ngủi, hãy ăn món tráng miệng trước! 🍰",
+            "Những ước mơ không hoạt động trừ khi bạn làm! 💭✨"
+        ];
+
+        const emojis = ["😊", "🎉", "🌈", "⭐", "💫", "🎨", "🌸", "🦄", "🎪", "🎭", "🎯", "🚀", "💖", "✨", "🌟"];
+
+        let counter = 0;
+
+        function getRandomColor() {
+            const letters = '0123456789ABCDEF';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color;
+        }
+
+        function getRandomItem(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function changeColorAndQuote() {
+            // Tạo màu ngẫu nhiên
+            const newColor = getRandomColor();
+            document.body.style.backgroundColor = newColor;
+
+            // Hiển thị mã màu
+            document.getElementById('colorCode').textContent = newColor;
+
+            // Hiển thị quote ngẫu nhiên
+            const randomQuote = getRandomItem(quotes);
+            document.getElementById('quote').textContent = randomQuote;
+
+            // Hiển thị emoji ngẫu nhiên
+            const randomEmoji = getRandomItem(emojis);
+            document.getElementById('emoji').textContent = randomEmoji;
+
+            // Tăng counter
+            counter++;
+            document.getElementById('counter').textContent = counter;
+
+            // Thêm hiệu ứng rung
+            const container = document.querySelector('.container');
+            container.style.animation = 'none';
+            setTimeout(() => {
+                container.style.animation = 'float 3s ease-in-out infinite';
+            }, 10);
+        }
+
+        // Khởi tạo với màu đầu tiên
+        document.body.style.backgroundColor = '#667eea';
+    </script>
+</body>
+</html>
